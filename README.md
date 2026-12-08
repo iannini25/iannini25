@@ -13,32 +13,32 @@ Também pego projetos que nasceram de IA, refaço a arquitetura por baixo e entr
 <table>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://github.com/iannini25/open-security-agent"><img src="https://www.bernardoiannini.com/img/covers/open-security-agent-800.webp" alt="Open Security Agent" /></a>
+      <b><a href="https://github.com/iannini25/open-security-agent">Open Security Agent</a></b> · time de segurança open source com IA pra código e agentes de código. Analisa controle de acesso, injeção, segredos, criptografia (inclusive pós-quântica) e Kubernetes, e entrega os achados e as correções em linguagem simples.
+    </td>
+    <td width="50%" valign="top">
       <a href="https://www.bernardoiannini.com/projetos/moedanobre.html"><img src="https://www.bernardoiannini.com/img/covers/moedanobre-800.webp" alt="Moeda Nobre" /></a>
       <b>Moeda Nobre</b> · moeda digital de benefícios. A empresa carrega o saldo, a pessoa paga no comércio do bairro pelo celular. Web + dois apps na App Store e no Google Play.
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://www.bernardoiannini.com/projetos/athena7.html"><img src="https://www.bernardoiannini.com/img/covers/athena7-800.webp" alt="Athena7" /></a>
       <b>Athena7</b> · canal de denúncias 100% anônimo pra empresas, com chat com quem denuncia e investigação apoiada por IA.
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://www.bernardoiannini.com/projetos/iba.html"><img src="https://www.bernardoiannini.com/img/covers/iba-800.webp" alt="IBA" /></a>
       <b>IBA</b> · rede só por convite que conecta fintechs, bancos e reguladores do Brasil, Irlanda e Reino Unido.
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://www.bernardoiannini.com/projetos/besafe.html"><img src="https://www.bernardoiannini.com/img/covers/besafe-800.webp" alt="BeSafe" /></a>
       <b>BeSafe</b> · segurança do fator humano: phishing simulado nos canais da empresa, e quem clica aprende na hora.
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://www.bernardoiannini.com/projetos/jarvis.html"><img src="https://www.bernardoiannini.com/img/covers/jarvis-800.webp" alt="JARVIS" /></a>
       <b>JARVIS</b> · assistente de voz pro meu carro. "Hey Jarvis", lê o motor ao vivo pela OBD2 e roda num Raspberry Pi.
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://www.bernardoiannini.com/projetos/portfolio.html"><img src="https://www.bernardoiannini.com/img/covers/portfolio-800.webp" alt="Portfólio" /></a>
-      <b>bernardoiannini.com</b> · meu portfólio, feito à mão, rápido e em dois idiomas.
     </td>
   </tr>
 </table>
