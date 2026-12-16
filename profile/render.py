@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import textwrap
+from collections import defaultdict
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
@@ -11,6 +12,11 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent.parent
 CARD_DIR = ROOT / "profile" / "cards"
 CONFIG = json.loads((ROOT / "profile" / "config.json").read_text())
+ICONS = json.loads((ROOT / "profile" / "icons.json").read_text())
+PORTRAIT_COLORS = {
+    "dark": ("#1c2a20", "#314622", "#45611f", "#638b25", "#84cc16", "#a3e635", "#d8f3a5"),
+    "light": ("#d5e7b4", "#bed687", "#a4c768", "#83a746", "#658d24", "#4a730a", "#315005"),
+}
 PALETTES = {
     "dark": ("#060807", "#1c2a20", "#f3f6f4", "#9fb2a6", "#132119",
              ("#294619", "#486a20", "#84cc16", "#a3e635")),
@@ -76,11 +82,16 @@ def render_cards(mode, data, portrait):
 
     face = []
     if portrait:
+        groups = defaultdict(list)
         for i, shade in enumerate(portrait):
-            x, y = 38 + i % 40 * 9, 30 + i // 40 * 9
-            intensity = shade if mode == "dark" else 256 - shade
-            color = levels[min(3, intensity // 64)]
-            face.append(animate(square(x, y, 7, color if shade else empty), (i % 40 + i // 40) * 2))
+            if not shade:
+                continue
+            column, row = i % 40, i // 40
+            x, y = 20 + column * 10, 10 + row * 10
+            color = PORTRAIT_COLORS[mode][min(6, (shade - 1) * 7 // 255)]
+            groups[(color, (column + row) // 3)].append(f"M{x} {y}h9v9h-9z")
+        for (color, phase), squares in groups.items():
+            face.append(animate(f'<path fill="{color}" d="{"".join(squares)}"/>', phase * 6))
     else:
         for y in range(7):
             for x in range(11):
@@ -113,10 +124,11 @@ def render_cards(mode, data, portrait):
     card("about", 1280, 314, heading("$ git log --graph") + "".join(about))
 
     stack = []
-    for i, (name, mark) in enumerate(CONFIG["stack"]):
+    for i, (name, icon) in enumerate(CONFIG["stack"]):
         x, y = 32 + i % 8 * 153, 78 + i // 8 * 131
+        logo = f'<path d="{escape(ICONS[icon])}" transform="translate({x+16} {y+17}) scale(1.65)" fill="{accent}"/>'
         stack.append(animate(rect(x, y, 144, 118, empty)
-                             + text(x + 15, y + 50, mark, 31, accent)
+                             + logo
                              + text(x + 12, y + 91, name, 18, ink), i * 7, "flip"))
     card("stack", 1280, 350, heading("Tech stack") + "".join(stack))
 
@@ -175,12 +187,13 @@ def render_cards(mode, data, portrait):
             grid.append(square(x, y, 13, levels[level] if count else empty))
             if day in longest:
                 grid.append(animate(square(x, y, 13, accent), longest.index(day)))
-        grid.extend((text(929, 109, f'{data["total"]:,} contributions', 24, ink),
+        grid.extend((text(929, 109, f'{data["total"]:,} commits', 24, ink),
                      text(929, 152, f"{current} days current", 23, muted),
-                     text(929, 195, f"{len(longest)} days longest", 23, accent)))
+                     text(929, 195, f"{len(longest)} days longest", 23, accent),
+                     text(929, 238, data.get("commit_scope", ""), 17, muted)))
         if longest:
             grid.append(text(32, 253, f"{longest[0]} → {longest[-1]}", 22, muted))
-    card("streak", 1280, 290, heading("Contribution streak") + ("".join(grid) if days else pending))
+    card("streak", 1280, 290, heading("Commit streak · last 365 days") + ("".join(grid) if days else pending))
 
     card("projects", 1280, 84, heading("Selected projects"))
     for i, (name, description, language, tags, _) in enumerate(CONFIG["projects"]):
@@ -219,14 +232,12 @@ def readme(data):
         [image("stack", "Tech stack: " + ", ".join(name for name, _ in CONFIG["stack"]))],
         [image("stats", stats or "Awaiting GitHub stats", 49),
          image("languages", languages or "Awaiting GitHub languages", 49)],
-        [image("streak", "GitHub contribution calendar")],
+        [image("streak", f'{data["total"]:,} commits in the past 365 days' if "total" in data else "GitHub commit calendar")],
         [image("projects", "Selected projects")],
         projects[:2],
         projects[2:],
-        [image(f"link-{i}", name, 23, url) for i, (name, _, url) in enumerate(CONFIG["links"])],
+        [image(f"link-{i}", name, 34, url) for i, (name, _, url) in enumerate(CONFIG["links"])],
         [image("footer", "git push origin main — Everything up-to-date")],
-        ['<a href="https://www.bernardoiannini.com/">Portfolio</a> · '
-         '<a href="https://www.bernardoiannini.com/Curriculo_Bernardo_Iannini.pdf">Résumé</a>'],
     ]
     return "\n\n".join('<p align="center">' + " ".join(row) + "</p>" for row in rows) + "\n"
 
@@ -234,10 +245,10 @@ def readme(data):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", type=Path)
-    parser.add_argument("--portrait", type=Path)
     args = parser.parse_args()
     data = json.loads(args.data.read_text()) if args.data else {}
-    portrait = json.loads(args.portrait.read_text()) if args.portrait else []
+    portrait_path = ROOT / "profile" / "portrait.json"
+    portrait = json.loads(portrait_path.read_text()) if portrait_path.exists() else []
     if portrait and len(portrait) != 1600:
         raise ValueError("Expected a 40×40 portrait")
     CARD_DIR.mkdir(parents=True, exist_ok=True)

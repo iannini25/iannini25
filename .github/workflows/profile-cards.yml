@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'profile/config.json'
+      - 'profile/*.json'
       - 'profile/*.py'
       - '.github/workflows/profile-cards.yml'
 
@@ -27,20 +27,14 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: Generate pixel portrait
-        env:
-          RUNNER_TMP: ${{ runner.temp }}
-        run: |
-          python -m venv "$RUNNER_TMP/profile-venv"
-          "$RUNNER_TMP/profile-venv/bin/pip" install Pillow==11.3.0
-          "$RUNNER_TMP/profile-venv/bin/python" profile/fetch.py portrait "$RUNNER_TMP/profile-portrait.json"
-      - name: Fetch public stats and render
+      - name: Fetch commit activity and render
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PROFILE_STATS_READ_TOKEN: ${{ secrets.PROFILE_STATS_READ_TOKEN }}
           RUNNER_TMP: ${{ runner.temp }}
         run: |
-          python profile/fetch.py stats "$RUNNER_TMP/profile-stats.json"
-          python profile/render.py --data "$RUNNER_TMP/profile-stats.json" --portrait "$RUNNER_TMP/profile-portrait.json"
+          python profile/fetch.py "$RUNNER_TMP/profile-stats.json"
+          python profile/render.py --data "$RUNNER_TMP/profile-stats.json"
       - name: Publish only README and SVG changes
         env:
           GH_TOKEN: ${{ github.token }}

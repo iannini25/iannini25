@@ -3,7 +3,6 @@
   "name": "BERNARDO",
   "role": "AI Engineer & Full Stack Developer",
   "location": "Belo Horizonte, Brazil",
-  "photo": "https://www.bernardoiannini.com/img/eufoto1.webp",
   "about": [
     "Build AI features, fintech platforms and mobile apps",
     "Take software from architecture to production",
@@ -11,21 +10,111 @@
     "Bring a motion design background to interfaces"
   ],
   "stack": [
-    ["TypeScript", "TS"], ["JavaScript", "JS"], ["React", "⚛"], ["Next.js", "N"],
-    ["Node.js", "JS"], ["Python", "Py"], ["PostgreSQL", "Pg"], ["MySQL", "My"],
-    ["Flutter", "Fl"], ["Kotlin", "Kt"], ["Swift", "Sw"], ["C#", "C#"],
-    ["Docker", "▦"], ["AWS", "AWS"], ["Linux", "Ln"], ["Git", "◇"]
+    [
+      "TypeScript",
+      "typescript"
+    ],
+    [
+      "JavaScript",
+      "javascript"
+    ],
+    [
+      "React",
+      "react"
+    ],
+    [
+      "Next.js",
+      "nextdotjs"
+    ],
+    [
+      "Node.js",
+      "nodedotjs"
+    ],
+    [
+      "Python",
+      "python"
+    ],
+    [
+      "PostgreSQL",
+      "postgresql"
+    ],
+    [
+      "MySQL",
+      "mysql"
+    ],
+    [
+      "Flutter",
+      "flutter"
+    ],
+    [
+      "Kotlin",
+      "kotlin"
+    ],
+    [
+      "Swift",
+      "swift"
+    ],
+    [
+      "C#",
+      "csharp"
+    ],
+    [
+      "Docker",
+      "docker"
+    ],
+    [
+      "AWS",
+      "amazonaws"
+    ],
+    [
+      "Linux",
+      "linux"
+    ],
+    [
+      "Git",
+      "git"
+    ]
   ],
   "projects": [
-    ["Open Security Agent", "AI-assisted security reviews for code.", "Python", "Security · Open source", "https://github.com/iannini25/open-security-agent"],
-    ["Moeda Nobre", "Digital benefits currency and mobile payments.", "Fintech", "Payments · Mobile", "https://www.bernardoiannini.com/projetos/moedanobre.html"],
-    ["Athena7", "Anonymous whistleblowing with two-way chat.", "SaaS", "Privacy · AI", "https://www.bernardoiannini.com/projetos/athena7.html"],
-    ["IBA", "Innovation network across Brazil, Ireland and the UK.", "Web", "Matchmaking · RAG", "https://www.bernardoiannini.com/projetos/iba.html"]
+    [
+      "Open Security Agent",
+      "AI-assisted security reviews for code.",
+      "Python",
+      "Security · Open source",
+      "https://github.com/iannini25/open-security-agent"
+    ],
+    [
+      "Moeda Nobre",
+      "Digital benefits currency and mobile payments.",
+      "Fintech",
+      "Payments · Mobile",
+      "https://www.bernardoiannini.com/projetos/moedanobre.html"
+    ],
+    [
+      "BeSafe",
+      "Phishing simulations and in-channel training.",
+      "Security",
+      "Awareness · Training",
+      "https://www.bernardoiannini.com/projetos/besafe.html"
+    ],
+    [
+      "IBA",
+      "Innovation network across Brazil, Ireland and the UK.",
+      "Web",
+      "Matchmaking · RAG",
+      "https://www.bernardoiannini.com/projetos/iba.html"
+    ]
   ],
   "links": [
-    ["Instagram", "◎", "https://www.instagram.com/bernardoaraujo___/"],
-    ["GitHub", "◇", "https://github.com/iannini25"],
-    ["LinkedIn", "in", "https://www.linkedin.com/in/bernardo-iannini/"],
-    ["Email", "@", "mailto:bernardo.iannini14@gmail.com"]
+    [
+      "LinkedIn",
+      "in",
+      "https://www.linkedin.com/in/bernardo-iannini/"
+    ],
+    [
+      "Email",
+      "@",
+      "mailto:bernardo.iannini14@gmail.com"
+    ]
   ]
 }
