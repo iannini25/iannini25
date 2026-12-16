@@ -1,0 +1,53 @@
+name: Profile cards
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 9 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'profile/config.json'
+      - 'profile/*.py'
+      - '.github/workflows/profile-cards.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Generate pixel portrait
+        env:
+          RUNNER_TMP: ${{ runner.temp }}
+        run: |
+          python -m venv "$RUNNER_TMP/profile-venv"
+          "$RUNNER_TMP/profile-venv/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TMP/profile-venv/bin/python" profile/fetch.py portrait "$RUNNER_TMP/profile-portrait.json"
+      - name: Fetch public stats and render
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUNNER_TMP: ${{ runner.temp }}
+        run: |
+          python profile/fetch.py stats "$RUNNER_TMP/profile-stats.json"
+          python profile/render.py --data "$RUNNER_TMP/profile-stats.json" --portrait "$RUNNER_TMP/profile-portrait.json"
+      - name: Publish only README and SVG changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add README.md profile/cards/
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh profile cards"
+            gh auth setup-git
+            git push origin HEAD:main
+          fi

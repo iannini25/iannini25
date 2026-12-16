@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="215" viewBox="0 0 630 215" role="img"><style>
+.reveal,.drop,.flip{animation:reveal 12s infinite both}
+.drop{animation-name:drop}
+.flip{animation-name:flip;transform-box:fill-box;transform-origin:center}
+@keyframes reveal{0%,100%{opacity:0}14%,91%{opacity:1}}
+@keyframes drop{0%,100%{opacity:0;transform:translateY(-20px)}
+14%,91%{opacity:1;transform:translateY(0)}}
+@keyframes flip{0%,100%{opacity:0;transform:scaleX(.08)}
+14%,91%{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.reveal,.drop,.flip{animation:none!important}}
+</style><rect x="1" y="1" width="628" height="213" rx="22" fill="#f3f6f4" stroke="#cfe7db" stroke-width="2"/><g font-family="JetBrains Mono, ui-monospace, monospace"><text x="32" y="54" font-size="31" fill="#4a730a">IBA</text><text x="560" y="55" font-size="28" fill="#4a730a">↗</text><text x="32" y="104" font-size="23" fill="#15221a">Innovation network across Brazil,</text><text x="32" y="135" font-size="23" fill="#15221a">Ireland and the UK.</text><rect x="32" y="167" width="16" height="16" rx="3" fill="#4a730a"/><text x="61" y="182" font-size="21" fill="#506358">Web · Matchmaking · RAG</text></g></svg>

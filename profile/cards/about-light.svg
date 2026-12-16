@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="314" viewBox="0 0 1280 314" role="img"><style>
+.reveal,.drop,.flip{animation:reveal 12s infinite both}
+.drop{animation-name:drop}
+.flip{animation-name:flip;transform-box:fill-box;transform-origin:center}
+@keyframes reveal{0%,100%{opacity:0}14%,91%{opacity:1}}
+@keyframes drop{0%,100%{opacity:0;transform:translateY(-20px)}
+14%,91%{opacity:1;transform:translateY(0)}}
+@keyframes flip{0%,100%{opacity:0;transform:scaleX(.08)}
+14%,91%{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.reveal,.drop,.flip{animation:none!important}}
+</style><rect x="1" y="1" width="1278" height="312" rx="22" fill="#f3f6f4" stroke="#cfe7db" stroke-width="2"/><g font-family="JetBrains Mono, ui-monospace, monospace"><text x="32" y="54" font-size="31" fill="#4a730a">$ git log --graph</text><g class="reveal" style="animation-delay:0ms"><rect x="40" y="113" width="3" height="52" rx="3" fill="#cfe7db"/><rect x="34" y="99" width="15" height="15" rx="3" fill="#4a730a"/><text x="70" y="113" font-size="24" fill="#4a730a">ccdfb95</text><text x="194" y="113" font-size="24" fill="#15221a">Build AI features, fintech platforms and mobile apps</text><text x="1040" y="113" font-size="22" fill="#506358">(HEAD → main)</text></g><g class="reveal" style="animation-delay:240ms"><rect x="40" y="166" width="3" height="52" rx="3" fill="#cfe7db"/><rect x="34" y="152" width="15" height="15" rx="3" fill="#4a730a"/><text x="70" y="166" font-size="24" fill="#4a730a">a5b55cc</text><text x="194" y="166" font-size="24" fill="#15221a">Take software from architecture to production</text></g><g class="reveal" style="animation-delay:480ms"><rect x="40" y="219" width="3" height="52" rx="3" fill="#cfe7db"/><rect x="34" y="205" width="15" height="15" rx="3" fill="#4a730a"/><text x="70" y="219" font-size="24" fill="#4a730a">17fa77c</text><text x="194" y="219" font-size="24" fill="#15221a">Rebuild AI prototypes for production use</text></g><g class="reveal" style="animation-delay:720ms"><rect x="34" y="258" width="15" height="15" rx="3" fill="#4a730a"/><text x="70" y="272" font-size="24" fill="#4a730a">0374df3</text><text x="194" y="272" font-size="24" fill="#15221a">Bring a motion design background to interfaces</text></g></g></svg>

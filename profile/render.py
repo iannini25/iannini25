@@ -1,0 +1,251 @@
+import argparse
+import hashlib
+import json
+import math
+import textwrap
+from datetime import date, timedelta
+from html import escape
+from pathlib import Path
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parent.parent
+CARD_DIR = ROOT / "profile" / "cards"
+CONFIG = json.loads((ROOT / "profile" / "config.json").read_text())
+PALETTES = {
+    "dark": ("#060807", "#1c2a20", "#f3f6f4", "#9fb2a6", "#132119",
+             ("#294619", "#486a20", "#84cc16", "#a3e635")),
+    "light": ("#f3f6f4", "#cfe7db", "#15221a", "#506358", "#e2ebdf",
+              ("#cfe2a8", "#a4c768", "#658d24", "#4a730a")),
+}
+GLYPHS = {
+    "B": (30, 17, 17, 30, 17, 17, 30),
+    "E": (31, 16, 16, 30, 16, 16, 31),
+    "R": (30, 17, 17, 30, 20, 18, 17),
+    "N": (17, 25, 21, 19, 17, 17, 17),
+    "A": (14, 17, 17, 31, 17, 17, 17),
+    "D": (30, 17, 17, 17, 17, 17, 30),
+    "O": (14, 17, 17, 17, 17, 17, 14),
+}
+STYLE = """
+.reveal,.drop,.flip{animation:reveal 12s infinite both}
+.drop{animation-name:drop}
+.flip{animation-name:flip;transform-box:fill-box;transform-origin:center}
+@keyframes reveal{0%,100%{opacity:0}14%,91%{opacity:1}}
+@keyframes drop{0%,100%{opacity:0;transform:translateY(-20px)}
+14%,91%{opacity:1;transform:translateY(0)}}
+@keyframes flip{0%,100%{opacity:0;transform:scaleX(.08)}
+14%,91%{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.reveal,.drop,.flip{animation:none!important}}
+"""
+
+
+def square(x, y, side, color):
+    return rect(x, y, side, side, color)
+
+
+def rect(x, y, width, height, color):
+    return f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="3" fill="{color}"/>'
+
+
+def animate(body, index, effect="reveal"):
+    return f'<g class="{effect}" style="animation-delay:{min(index, 110) * 12}ms">{body}</g>'
+
+
+def text(x, y, value, size, color):
+    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}">{escape(str(value))}</text>'
+
+
+def render_cards(mode, data, portrait):
+    bg, border, ink, muted, empty, levels = PALETTES[mode]
+    accent = levels[-1]
+    cards = {}
+
+    def card(name, width, height, body):
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+            f'viewBox="0 0 {width} {height}" role="img"><style>{STYLE}</style>'
+            f'<rect x="1" y="1" width="{width-2}" height="{height-2}" rx="22" '
+            f'fill="{bg}" stroke="{border}" stroke-width="2"/>'
+            f'<g font-family="JetBrains Mono, ui-monospace, monospace">{body}</g></svg>\n'
+        )
+        ElementTree.fromstring(svg)
+        cards[name] = svg
+
+    def heading(value):
+        return text(32, 54, value, 31, accent)
+
+    face = []
+    if portrait:
+        for i, shade in enumerate(portrait):
+            x, y = 38 + i % 40 * 9, 30 + i // 40 * 9
+            intensity = shade if mode == "dark" else 256 - shade
+            color = levels[min(3, intensity // 64)]
+            face.append(animate(square(x, y, 7, color if shade else empty), (i % 40 + i // 40) * 2))
+    else:
+        for y in range(7):
+            for x in range(11):
+                on = (GLYPHS["B"][y] & (16 >> x)) if x < 5 else x == 8 or y in (0, 6) and x > 5
+                face.append(animate(square(82 + x * 23, 117 + y * 23, 19, accent if on else empty), x * 5 + y))
+    name = []
+    for index, letter in enumerate(CONFIG["name"]):
+        for y, mask in enumerate(GLYPHS.get(letter, (0,) * 7)):
+            for column in range(6):
+                x = index * 6 + column
+                px, py = 440 + x * 16, 78 + y * 16
+                name.append(square(px, py, 13, levels[0] if (x * 13 + y * 7) % 17 < 3 else empty))
+                if mask & (16 >> column):
+                    name.append(animate(square(px, py, 13, accent), x * 2 + y))
+
+    card("header", 1280, 420, "".join(face + name)
+         + text(440, 250, CONFIG["role"], 29, ink)
+         + text(440, 295, CONFIG["location"], 25, muted)
+         + text(440, 344, "@" + CONFIG["username"], 24, accent))
+
+    about = []
+    for i, message in enumerate(CONFIG["about"]):
+        y = 113 + i * 53
+        digest = hashlib.sha256(message.encode()).hexdigest()[:7]
+        branch = rect(40, y, 3, 52, border) if i < len(CONFIG["about"]) - 1 else ""
+        head = text(1040, y, "(HEAD → main)", 22, muted) if i == 0 else ""
+        about.append(animate(branch + square(34, y - 14, 15, accent)
+                             + text(70, y, digest, 24, accent)
+                             + text(194, y, message, 24, ink) + head, i * 20))
+    card("about", 1280, 314, heading("$ git log --graph") + "".join(about))
+
+    stack = []
+    for i, (name, mark) in enumerate(CONFIG["stack"]):
+        x, y = 32 + i % 8 * 153, 78 + i // 8 * 131
+        stack.append(animate(rect(x, y, 144, 118, empty)
+                             + text(x + 15, y + 50, mark, 31, accent)
+                             + text(x + 12, y + 91, name, 18, ink), i * 7, "flip"))
+    card("stack", 1280, 350, heading("Tech stack") + "".join(stack))
+
+    stats = data.get("stats", {})
+    towers = []
+    scale = math.log1p(max(stats.values(), default=1)) or 1
+    for i, (name, count) in enumerate(stats.items()):
+        x = 42 + i * 117
+        height = max(1, round(9 * math.log1p(count) / scale)) if count else 0
+        towers.append(text(x, 274 - height * 17, f"{count:,}", 23, ink) + text(x, 320, name, 19, muted))
+        for j in range(height):
+            towers.append(animate(rect(x, 281 - j * 17, 54, 13, levels[min(j // 2, 3)]), i * 7 + j * 5, "drop"))
+    pending = text(32, 112, "Awaiting GitHub data", 24, muted)
+    card("stats", 630, 350, heading("GitHub stats") + ("".join(towers) if stats else pending))
+
+    languages = data.get("languages", [])
+    language_tiles = []
+    position = 0
+    colors = (accent, levels[2], levels[1], muted, ink, levels[0])
+    for i, (name, share) in enumerate(languages):
+        color = colors[i]
+        for index in range(position, position + share):
+            x, y = 32 + index % 10 * 24, 85 + index // 10 * 24
+            language_tiles.append(animate(square(x, y, 19, color), index))
+        position += share
+        language_tiles.extend((square(296, 93 + i * 38, 15, color),
+                               text(323, 107 + i * 38, name, 20, ink),
+                               text(535, 107 + i * 38, f"{share}%", 20, muted)))
+    card("languages", 630, 350, heading("Languages") + ("".join(language_tiles) if languages else pending))
+
+    days = data.get("days", [])
+    grid = []
+    if days:
+        first_day = date.fromisoformat(days[0][0])
+        sunday = first_day - timedelta(days=(first_day.weekday() + 1) % 7)
+        longest, run = [], []
+        for day, count in days:
+            if not count:
+                run = []
+                continue
+            if run and date.fromisoformat(day) - date.fromisoformat(run[-1]) != timedelta(days=1):
+                run = []
+            run.append(day)
+            if len(run) > len(longest):
+                longest = run.copy()
+        current = len(run)
+        if not days[-1][1] and len(days) > 1:
+            for _, count in reversed(days[:-1]):
+                if not count:
+                    break
+                current += 1
+        for day, count in days:
+            offset = (date.fromisoformat(day) - sunday).days
+            x, y = 32 + offset // 7 * 16, 91 + offset % 7 * 17
+            level = min(3, count.bit_length() - 1)
+            grid.append(square(x, y, 13, levels[level] if count else empty))
+            if day in longest:
+                grid.append(animate(square(x, y, 13, accent), longest.index(day)))
+        grid.extend((text(929, 109, f'{data["total"]:,} contributions', 24, ink),
+                     text(929, 152, f"{current} days current", 23, muted),
+                     text(929, 195, f"{len(longest)} days longest", 23, accent)))
+        if longest:
+            grid.append(text(32, 253, f"{longest[0]} → {longest[-1]}", 22, muted))
+    card("streak", 1280, 290, heading("Contribution streak") + ("".join(grid) if days else pending))
+
+    card("projects", 1280, 84, heading("Selected projects"))
+    for i, (name, description, language, tags, _) in enumerate(CONFIG["projects"]):
+        lines = textwrap.wrap(description, 40)
+        summary = "".join(text(32, 104 + j * 31, line, 23, ink) for j, line in enumerate(lines))
+        metadata = square(32, 167, 16, accent) + text(61, 182, f"{language} · {tags}", 21, muted)
+        card(f"project-{i}", 630, 215, heading(name) + text(560, 55, "↗", 28, accent) + summary + metadata)
+    for i, (name, icon, _) in enumerate(CONFIG["links"]):
+        mark = square(22, 23, 36, empty) + text(27, 48, icon, 22, accent)
+        card(f"link-{i}", 300, 82, animate(mark, 7) + text(73, 51, name, 25, ink))
+    bar = "".join(animate(square(32 + i * 27, 84, 20, levels[min(i // 8, 3)]), i * 3) for i in range(31))
+    card("footer", 1280, 145, heading("$ git push origin main") + bar
+         + animate(text(915, 101, "Everything up-to-date", 24, accent), 96))
+
+    return cards
+
+
+def readme(data):
+    def image(name, alt, width=100, url=None):
+        path = f"profile/cards/{name}"
+        picture = (
+            f'<picture><source media="(prefers-color-scheme: dark)" srcset="{path}-dark.svg">'
+            f'<img src="{path}-light.svg" width="{width}%" alt="{escape(alt)}"></picture>'
+        )
+        return f'<a href="{escape(url)}">{picture}</a>' if url else picture
+
+    stats = ", ".join(f"{key}: {value:,}" for key, value in data.get("stats", {}).items())
+    languages = ", ".join(f"{name} {share}%" for name, share in data.get("languages", []))
+    projects = [
+        image(f"project-{i}", f"{name} — {summary}", 49, url)
+        for i, (name, summary, _, _, url) in enumerate(CONFIG["projects"])
+    ]
+    rows = [
+        [image("header", f'{CONFIG["name"]} | {CONFIG["role"]} | {CONFIG["location"]}')],
+        [image("about", ". ".join(CONFIG["about"]))],
+        [image("stack", "Tech stack: " + ", ".join(name for name, _ in CONFIG["stack"]))],
+        [image("stats", stats or "Awaiting GitHub stats", 49),
+         image("languages", languages or "Awaiting GitHub languages", 49)],
+        [image("streak", "GitHub contribution calendar")],
+        [image("projects", "Selected projects")],
+        projects[:2],
+        projects[2:],
+        [image(f"link-{i}", name, 23, url) for i, (name, _, url) in enumerate(CONFIG["links"])],
+        [image("footer", "git push origin main — Everything up-to-date")],
+        ['<a href="https://www.bernardoiannini.com/">Portfolio</a> · '
+         '<a href="https://www.bernardoiannini.com/Curriculo_Bernardo_Iannini.pdf">Résumé</a>'],
+    ]
+    return "\n\n".join('<p align="center">' + " ".join(row) + "</p>" for row in rows) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", type=Path)
+    parser.add_argument("--portrait", type=Path)
+    args = parser.parse_args()
+    data = json.loads(args.data.read_text()) if args.data else {}
+    portrait = json.loads(args.portrait.read_text()) if args.portrait else []
+    if portrait and len(portrait) != 1600:
+        raise ValueError("Expected a 40×40 portrait")
+    CARD_DIR.mkdir(parents=True, exist_ok=True)
+    for mode in PALETTES:
+        for name, svg in render_cards(mode, data, portrait).items():
+            (CARD_DIR / f"{name}-{mode}.svg").write_text(svg)
+    (ROOT / "README.md").write_text(readme(data))
+
+
+if __name__ == "__main__":
+    main()

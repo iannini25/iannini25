@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="350" viewBox="0 0 630 350" role="img"><style>
+.reveal,.drop,.flip{animation:reveal 12s infinite both}
+.drop{animation-name:drop}
+.flip{animation-name:flip;transform-box:fill-box;transform-origin:center}
+@keyframes reveal{0%,100%{opacity:0}14%,91%{opacity:1}}
+@keyframes drop{0%,100%{opacity:0;transform:translateY(-20px)}
+14%,91%{opacity:1;transform:translateY(0)}}
+@keyframes flip{0%,100%{opacity:0;transform:scaleX(.08)}
+14%,91%{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.reveal,.drop,.flip{animation:none!important}}
+</style><rect x="1" y="1" width="628" height="348" rx="22" fill="#060807" stroke="#1c2a20" stroke-width="2"/><g font-family="JetBrains Mono, ui-monospace, monospace"><text x="32" y="54" font-size="31" fill="#a3e635">Languages</text><text x="32" y="112" font-size="24" fill="#9fb2a6">Awaiting GitHub data</text></g></svg>
