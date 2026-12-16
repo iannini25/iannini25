@@ -87,11 +87,25 @@ def render_cards(mode, data, portrait):
             if not shade:
                 continue
             column, row = i % 40, i // 40
-            x, y = 20 + column * 10, 10 + row * 10
+            # Taper the cropped shoulders and base while keeping the face solid.
+            side_distance = min(column, 39 - column)
+            side_fade = (0.23, 0.49, 0.73, 0.9, 1)[min(side_distance, 4)]
+            base_fade = (0.13, 0.27, 0.44, 0.62, 0.78, 0.92, 1)[min(39 - row, 6)]
+            opacity = round(side_fade * base_fade, 2)
+            if opacity < 0.08:
+                continue
+
+            side = round(5.2 + 3.4 * opacity, 1)
+            inset = (8.6 - side) / 2
+            x = 30 + column * 9.5 + inset
+            y = 20 + row * 9.5 + inset
             color = PORTRAIT_COLORS[mode][min(6, (shade - 1) * 7 // 255)]
-            groups[(color, (column + row) // 3)].append(f"M{x} {y}h9v9h-9z")
-        for (color, phase), squares in groups.items():
-            face.append(animate(f'<path fill="{color}" d="{"".join(squares)}"/>', phase * 6))
+            groups[(color, opacity, (column + row) // 3)].append(
+                f"M{x:.1f} {y:.1f}h{side:g}v{side:g}h-{side:g}z"
+            )
+        for (color, opacity, phase), squares in groups.items():
+            path = f'<path fill="{color}" fill-opacity="{opacity:g}" d="{"".join(squares)}"/>'
+            face.append(animate(path, phase * 6))
     else:
         for y in range(7):
             for x in range(11):
