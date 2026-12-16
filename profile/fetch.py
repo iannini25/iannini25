@@ -139,7 +139,7 @@ def fetch_stats(path):
         "languages": shares,
         "total": sum(count for _, count in days),
         "days": days,
-        "commit_scope": "Visible public + authorized private" if private_token else "Public commit activity",
+        "commit_scope": "General commit activity" if private_token else "Public commit activity",
     }
     path.write_text(json.dumps(data))
 
