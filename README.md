@@ -50,22 +50,22 @@ There's more (websites for restaurants, auto shops, studios, industry) in my [po
 ### 🛠️ What I work with
 
 <div>
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/JavaScript-323330?style=for-the-badge&logo=javascript&logoColor=F7DF1E" />
-  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
-  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
-  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" />
-  <img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" />
-  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" />
-  <img src="https://img.shields.io/badge/Swift-F54A2A?style=for-the-badge&logo=swift&logoColor=white" />
-  <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white" />
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
-  <img src="https://img.shields.io/badge/AWS-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white" />
-  <img src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" />
-  <img src="https://img.shields.io/badge/Git-F05033?style=for-the-badge&logo=git&logoColor=white" />
+  <img src="https://img.shields.io/badge/TypeScript-1C2A20?style=for-the-badge&logo=typescript&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/JavaScript-1C2A20?style=for-the-badge&logo=javascript&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/React-1C2A20?style=for-the-badge&logo=react&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Next.js-1C2A20?style=for-the-badge&logo=nextdotjs&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Node.js-1C2A20?style=for-the-badge&logo=nodedotjs&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Python-1C2A20?style=for-the-badge&logo=python&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/PostgreSQL-1C2A20?style=for-the-badge&logo=postgresql&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/MySQL-1C2A20?style=for-the-badge&logo=mysql&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Flutter-1C2A20?style=for-the-badge&logo=flutter&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Kotlin-1C2A20?style=for-the-badge&logo=kotlin&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Swift-1C2A20?style=for-the-badge&logo=swift&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/C%23-1C2A20?style=for-the-badge&logo=csharp&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Docker-1C2A20?style=for-the-badge&logo=docker&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/AWS-1C2A20?style=for-the-badge&logo=amazonwebservices&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Linux-1C2A20?style=for-the-badge&logo=linux&logoColor=A3E635" />
+  <img src="https://img.shields.io/badge/Git-1C2A20?style=for-the-badge&logo=git&logoColor=A3E635" />
 </div>
 
 ---
@@ -79,8 +79,8 @@ There's more (websites for restaurants, auto shops, studios, industry) in my [po
 ### 📬 Let's talk
 
 <div>
-  <a href="https://www.bernardoiannini.com"><img src="https://img.shields.io/badge/Portfolio-22C55E?style=for-the-badge&logo=googlechrome&logoColor=white" /></a>
-  <a href="https://www.linkedin.com/in/bernardo-iannini/"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
-  <a href="mailto:bernardo.iannini14@gmail.com"><img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" /></a>
-  <a href="https://www.instagram.com/bernardoaraujo___/"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" /></a>
+  <a href="https://www.bernardoiannini.com"><img src="https://img.shields.io/badge/Portfolio-1C2A20?style=for-the-badge&logo=googlechrome&logoColor=A3E635" /></a>
+  <a href="https://www.linkedin.com/in/bernardo-iannini/"><img src="https://img.shields.io/badge/LinkedIn-1C2A20?style=for-the-badge&logo=linkedin&logoColor=A3E635" /></a>
+  <a href="mailto:bernardo.iannini14@gmail.com"><img src="https://img.shields.io/badge/Email-1C2A20?style=for-the-badge&logo=gmail&logoColor=A3E635" /></a>
+  <a href="https://www.instagram.com/bernardoaraujo___/"><img src="https://img.shields.io/badge/Instagram-1C2A20?style=for-the-badge&logo=instagram&logoColor=A3E635" /></a>
 </div>
