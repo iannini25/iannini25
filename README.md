@@ -6,7 +6,7 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Commits: 276, PRs: 143, Issues: 26, Stars: 13, Repos: 8"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="TypeScript 37%, JavaScript 27%, Python 27%, Dart 5%, HTML 2%, Other 2%"></picture></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="276 commits in the past 365 days"></picture></p>
+<p align="center"><a href="https://github.com/iannini25#js-contribution-activity-description"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="510 GitHub contributions in the last year"></picture></a></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><img src="profile/cards/projects-light.svg" width="100%" alt="Selected projects"></picture></p>
 

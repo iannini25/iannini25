@@ -4,6 +4,7 @@ import json
 import math
 import textwrap
 from collections import defaultdict
+from calendar import month_abbr
 from datetime import date, timedelta
 from html import escape
 from pathlib import Path
@@ -173,41 +174,31 @@ def render_cards(mode, data, portrait):
                                text(535, 107 + i * 38, f"{share}%", 20, muted)))
     card("languages", 630, 350, heading("Languages") + ("".join(language_tiles) if languages else pending))
 
-    days = data.get("days", [])
-    grid = []
-    if days:
+    calendar = data.get("calendar")
+    graph = pending
+    if calendar:
+        days = calendar["days"]
         first_day = date.fromisoformat(days[0][0])
         sunday = first_day - timedelta(days=(first_day.weekday() + 1) % 7)
-        longest, run = [], []
-        for day, count in days:
-            if not count:
-                run = []
-                continue
-            if run and date.fromisoformat(day) - date.fromisoformat(run[-1]) != timedelta(days=1):
-                run = []
-            run.append(day)
-            if len(run) > len(longest):
-                longest = run.copy()
-        current = len(run)
-        if not days[-1][1] and len(days) > 1:
-            for _, count in reversed(days[:-1]):
-                if not count:
-                    break
-                current += 1
-        for day, count in days:
-            offset = (date.fromisoformat(day) - sunday).days
-            x, y = 32 + offset // 7 * 16, 91 + offset % 7 * 17
-            level = min(3, count.bit_length() - 1)
-            grid.append(square(x, y, 13, levels[level] if count else empty))
-            if day in longest:
-                grid.append(animate(square(x, y, 13, accent), longest.index(day)))
-        grid.extend((text(929, 109, f'{data["total"]:,} commits', 24, ink),
-                     text(929, 152, f"{current} days current", 23, muted),
-                     text(929, 195, f"{len(longest)} days longest", 23, accent),
-                     text(929, 238, data.get("commit_scope", ""), 17, muted)))
-        if longest:
-            grid.append(text(32, 253, f"{longest[0]} → {longest[-1]}", 22, muted))
-    card("streak", 1280, 290, heading("Commit streak · last 365 days") + ("".join(grid) if days else pending))
+        graph = text(32, 101, f'{calendar["total"]:,} contributions in the last year', 24, ink)
+        graph += "".join(text(32, 175 + row * 40, day, 18, muted)
+                         for row, day in enumerate(("Mon", "Wed", "Fri")))
+        last_month_column = -5
+        for index, (day, count, level) in enumerate(days):
+            current_day = date.fromisoformat(day)
+            week, weekday = divmod((current_day - sunday).days, 7)
+            x, y = 90 + week * 21, 142 + weekday * 20
+            if (current_day.day == 1 or (index == 0 and current_day.day <= 7)) and week - last_month_column >= 3:
+                graph += text(x, 130, month_abbr[current_day.month], 18, muted)
+                last_month_column = week
+            color = levels[level - 1] if level else empty
+            tile = square(x, y, 16, color).replace("/>", f"><title>{day}: {count:,} contributions</title></rect>")
+            graph += tile
+        graph += text(946, 312, "Less", 18, muted)
+        for index, color in enumerate((empty, *levels)):
+            graph += square(1002 + index * 21, 298, 16, color)
+        graph += text(1113, 312, "More", 18, muted)
+    card("streak", 1280, 336, heading("Contribution activity · last 12 months") + graph)
 
     card("projects", 1280, 84, heading("Selected projects"))
     for i, (name, description, language, tags, _) in enumerate(CONFIG["projects"]):
@@ -240,13 +231,16 @@ def readme(data):
         image(f"project-{i}", f"{name} — {summary}", 49, url)
         for i, (name, summary, _, _, url) in enumerate(CONFIG["projects"])
     ]
+    calendar = data.get("calendar")
+    calendar_alt = (f'{calendar["total"]:,} GitHub contributions in the last year'
+                    if calendar else "GitHub contribution calendar")
     rows = [
         [image("header", f'{CONFIG["name"]} | {CONFIG["role"]} | {CONFIG["location"]}')],
         [image("about", ". ".join(CONFIG["about"]))],
         [image("stack", "Tech stack: " + ", ".join(name for name, _ in CONFIG["stack"]))],
         [image("stats", stats or "Awaiting GitHub stats", 49),
          image("languages", languages or "Awaiting GitHub languages", 49)],
-        [image("streak", f'{data["total"]:,} commits in the past 365 days' if "total" in data else "GitHub commit calendar")],
+        [image("streak", calendar_alt, url=f'https://github.com/{CONFIG["username"]}#js-contribution-activity-description')],
         [image("projects", "Selected projects")],
         projects[:2],
         projects[2:],

@@ -1,9 +1,12 @@
 import json
 import os
+import re
 import sys
 from collections import Counter
 from datetime import date, timedelta
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
@@ -15,10 +18,6 @@ query ($login: String!, $after: String) {
       totalCommitContributions
       totalPullRequestContributions
       totalIssueContributions
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { date contributionCount } }
-      }
     }
     repositories(first: 50, after: $after, privacy: PUBLIC, ownerAffiliations: OWNER, isFork: false) {
       totalCount
@@ -27,22 +26,6 @@ query ($login: String!, $after: String) {
         stargazerCount
         languages(first: 30, orderBy: {field: SIZE, direction: DESC}) {
           edges { size node { name } }
-        }
-      }
-    }
-  }
-}
-"""
-
-
-COMMIT_QUERY = """
-query ($login: String!, $start: DateTime!, $end: DateTime!) {
-  user(login: $login) {
-    contributionsCollection(from: $start, to: $end) {
-      totalCommitContributions
-      commitContributionsByRepository(maxRepositories: 100) {
-        contributions(first: 32) {
-          nodes { occurredAt commitCount }
         }
       }
     }
@@ -68,30 +51,67 @@ def fetch_page(cursor, token):
     return graphql(QUERY, {"after": cursor}, token)
 
 
-def daily_commits(first_day, last_day, token):
-    counts = Counter()
-    start = first_day
-    while start <= last_day:
-        end = min(start + timedelta(days=29), last_day)
-        variables = {"start": f"{start}T00:00:00Z", "end": f"{end}T23:59:59Z"}
-        activity = graphql(COMMIT_QUERY, variables, token)["contributionsCollection"]
-        observed = 0
-        for repository in activity["commitContributionsByRepository"]:
-            for event in repository["contributions"]["nodes"]:
-                counts[event["occurredAt"][:10]] += event["commitCount"]
-                observed += event["commitCount"]
-        if observed != activity["totalCommitContributions"]:
-            raise RuntimeError(f"GitHub returned incomplete daily commit data for {start} to {end}")
-        start = end + timedelta(days=1)
-    return [((first_day + timedelta(days=i)).isoformat(),
-             counts[(first_day + timedelta(days=i)).isoformat()])
-            for i in range((last_day - first_day).days + 1)]
+class ContributionCalendar(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.cells = {}
+        self.counts = {}
+        self.active_tooltip = None
+        self.reading_total = False
+        self.total_text = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "td" and "data-date" in attrs and "data-level" in attrs:
+            self.cells[attrs["id"]] = (attrs["data-date"], int(attrs["data-level"]))
+        elif tag == "tool-tip" and attrs.get("for") in self.cells:
+            self.active_tooltip = attrs["for"]
+        elif tag == "h2" and attrs.get("id") == "js-contribution-activity-description":
+            self.reading_total = True
+
+    def handle_endtag(self, tag):
+        if tag == "tool-tip":
+            self.active_tooltip = None
+        elif tag == "h2":
+            self.reading_total = False
+
+    def handle_data(self, data):
+        if self.reading_total:
+            self.total_text.append(data)
+        if self.active_tooltip:
+            match = re.match(r"\s*(No|[\d,]+) contributions? on ", data)
+            if match:
+                value = match[1]
+                self.counts[self.active_tooltip] = 0 if value == "No" else int(value.replace(",", ""))
+
+
+def parse_public_calendar(html):
+    parser = ContributionCalendar()
+    parser.feed(html)
+    parser.close()
+    expected = re.search(r"([\d,]+)\s+contributions?\s+in the last year", " ".join(parser.total_text))
+    if not expected or parser.cells.keys() != parser.counts.keys():
+        raise RuntimeError("GitHub's public contribution calendar is incomplete")
+    days = sorted((day, parser.counts[key], level) for key, (day, level) in parser.cells.items())
+    total = int(expected[1].replace(",", ""))
+    dates = [date.fromisoformat(day) for day, _, _ in days]
+    if (not 365 <= len(dates) <= 373
+            or any(right - left != timedelta(days=1) for left, right in zip(dates, dates[1:]))
+            or any(not 0 <= level <= 4 for _, _, level in days)
+            or sum(count for _, count, _ in days) != total):
+        raise RuntimeError("GitHub's public contribution calendar failed validation")
+    return {"total": total, "days": days}
+
+
+def public_calendar(login):
+    url = f"https://github.com/users/{quote(login, safe='')}/contributions"
+    request = Request(url, headers={"Accept-Language": "en-US"})
+    with urlopen(request, timeout=30) as response:
+        return parse_public_calendar(response.read().decode("utf-8"))
 
 
 def fetch_stats(path):
-    public_token = os.environ["GITHUB_TOKEN"]
-    private_token = os.environ.get("PROFILE_STATS_READ_TOKEN")
-    token = private_token or public_token
+    token = os.environ["GITHUB_TOKEN"]
     user = fetch_page(None, token)
     repos = user["repositories"]
     repo_count = repos["totalCount"]
@@ -123,23 +143,16 @@ def fetch_stats(path):
         rounded = cumulative
 
     contribution = user["contributionsCollection"]
-    calendar = contribution["contributionCalendar"]
-    calendar_dates = [date.fromisoformat(day["date"])
-                      for week in calendar["weeks"] for day in week["contributionDays"]]
-    days = daily_commits(max(min(calendar_dates), max(calendar_dates) - timedelta(days=364)),
-                         max(calendar_dates), token)
     data = {
         "stats": {
-            "Commits": sum(count for _, count in days),
+            "Commits": contribution["totalCommitContributions"],
             "PRs": contribution["totalPullRequestContributions"],
             "Issues": contribution["totalIssueContributions"],
             "Stars": stars,
             "Repos": repo_count,
         },
         "languages": shares,
-        "total": sum(count for _, count in days),
-        "days": days,
-        "commit_scope": "General commit activity" if private_token else "Public commit activity",
+        "calendar": public_calendar(CONFIG["username"]),
     }
     path.write_text(json.dumps(data))
 

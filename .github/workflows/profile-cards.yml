@@ -27,10 +27,9 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: Fetch commit activity and render
+      - name: Fetch profile activity and render
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PROFILE_STATS_READ_TOKEN: ${{ secrets.PROFILE_STATS_READ_TOKEN }}
           RUNNER_TMP: ${{ runner.temp }}
         run: |
           python profile/fetch.py "$RUNNER_TMP/profile-stats.json"
