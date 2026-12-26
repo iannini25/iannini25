@@ -4,9 +4,9 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="Tech stack: TypeScript, JavaScript, React, Next.js, Node.js, Python, PostgreSQL, MySQL, Flutter, Kotlin, Swift, C#, Docker, AWS, Linux, Git"></picture></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Commits: 322, PRs: 225, Issues: 44, Stars: 17, Repos: 8"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="TypeScript 35%, Python 30%, JavaScript 26%, Dart 5%, HTML 2%, Other 2%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Commits: 324, PRs: 225, Issues: 44, Stars: 17, Repos: 8"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="TypeScript 35%, Python 30%, JavaScript 26%, Dart 5%, HTML 2%, Other 2%"></picture></p>
 
-<p align="center"><a href="https://github.com/iannini25#js-contribution-activity-description"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="3,708 GitHub contributions in the last year"></picture></a></p>
+<p align="center"><a href="https://github.com/iannini25#js-contribution-activity-description"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="3,710 GitHub contributions in the last year"></picture></a></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><img src="profile/cards/projects-light.svg" width="100%" alt="Selected projects"></picture></p>
 
